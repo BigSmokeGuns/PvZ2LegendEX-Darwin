@@ -119,6 +119,15 @@ done:
     return ok;
 }
 
+int tl_win_apk_validate(const char *path)
+{
+    if (file_size(path) != PVZ2_APK_SIZE) return 0;
+    char hex[65];
+    long long size = 0;
+    return sha256_file(path, hex, &size) &&
+           size == PVZ2_APK_SIZE && _stricmp(hex, PVZ2_APK_SHA256) == 0;
+}
+
 static int check_and_place(char *why, size_t whyn)
 {
     long long have = file_size(D.part);

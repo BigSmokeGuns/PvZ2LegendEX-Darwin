@@ -11,7 +11,7 @@
 # OBB, exactly as the Windows zip asks, and the host fetches the OBB for them when the build pins
 # a download link. --quick reuses the game's converted code from the last
 # build in the same --out and skips the disk image: the fast loop while working
-# on runtime/. VERSION sets our version; data/game-2.2.lex.json sets the game version.
+# on runtime/. VERSION sets our version; data/game-2.2.json sets the game version.
 # --reuse-converted reuses the converted code but still makes the disk image (release variants).
 # scripts/package-release.sh gives the IPA and DMG their versioned release names.
 # APP_BUILD overrides the build number (default: major*10000 + minor*100 + patch).
@@ -54,8 +54,8 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 WORK="$OUT/.work"
 mkdir -p "$WORK"
-GAME="${GAME_JSON:-$ROOT/data/game-2.2.lex.json}"
-HOOKS="${HOOKS_JSON-$ROOT/data/hooks-2.2.lex.json}"
+GAME="${GAME_JSON:-$ROOT/data/game-2.2.json}"
+HOOKS="${HOOKS_JSON-$ROOT/data/hooks-2.2.json}"
 json() { python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))" "$GAME" "$1"; }
 has() { python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get(sys.argv[2]) else 1)" "$GAME" "$1"; }
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }

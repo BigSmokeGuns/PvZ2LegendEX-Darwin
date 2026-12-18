@@ -3,7 +3,7 @@
 # a "portable" file (everything the game writes stays in data\ beside the .exe) and (for
 # x86-64) the compiler's runtime DLLs. No updater: the zip's program has no WinSparkle.
 #
-#   runtime/win/package-zip.sh --arch all --apk "PvZ2 LegendEX 2.2.lex.apk"
+#   runtime/win/package-zip.sh --arch all --apk "PvZ2 LegendEX 2.2.apk"
 #
 # Options:
 #   --arch arm64|x64|all   which zips (default all)

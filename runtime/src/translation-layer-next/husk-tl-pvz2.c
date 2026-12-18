@@ -107,7 +107,7 @@ void tl_nwindow_configure(int w, int h, void *layer);
 void tl_nwindow_resize(int w, int h);
 void *tl_nwindow_get(void);
 
-/* LegendEX 2.2.lex is the game's own library, patched: there is no framework library to
+/* LegendEX 2.2 is the game's own library, patched: there is no framework library to
  * load, initialise or hook. Set to 1 to build a mod that ships its own libRFLib. */
 #define HAVE_MOD_LIB 0
 
@@ -3439,7 +3439,7 @@ static bool guest_widget_shown_raw(void *widget)
 /* Keyboard presses bypass the widget manager's pointer dispatch. Apply its
  * modal ownership and the board's pause/state checks before calling a HUD
  * handler. Reflourished 1.4.2: ab6858 names state 5 PlayingLevel; ab21dc and
- * ab6064 consult the pause registry at board+6c8 (LegendEX 2.2.lex: +0x6d0, the
+ * ab6064 consult the pause registry at board+6c8 (LegendEX 2.2: +0x6d0, the
  * only board offset the 1.4.2 notes get wrong; AnyPaused's caller at guest
  * afb614 reads ldr x0,[x19,#0x6d0]). Its own AnyPaused predicate
  * is 7dec64. WidgetManager::SetBaseModal (1555908) stores the modal at +e0;
@@ -4090,7 +4090,7 @@ static void guest_seed_pick(int slot)
      * belt's tool packets, the Bowling Bulb's among them: issue #46) and HarvestableBoostPacket.
      * Each is a SeedPacket with its own pointer-down at +0x90, and each press makes a cursor the
      * release below handles. SeedPacket_Powerup is left to the power-up keys. The vtables are
-     * LegendEX 2.2.lex's (RTTI-verified); the 1.4.2 values are in GAME-NOTES.md. */
+     * LegendEX 2.2's (RTTI-verified); the 1.4.2 values are in GAME-NOTES.md. */
     static const struct { uint64_t vtable; const char *name; } k_packets[] = {
         { 0x2602430, "SeedPacket" }, { 0x24fb7b0, "SeedPacket_Tool" }, { 0x260bb40, "HarvestableBoostPacket" },
     };

@@ -1534,9 +1534,9 @@ static NSString *sha256_of_file(NSString *path, long long *out_size)
             if (!got || size != PVZ2_APK_SIZE || ![got isEqualToString:want]) {
                 tl_log_line("ios: the APK is wrong (%lld bytes, sha256 %s); it is deleted", size, got.UTF8String ?: "?");
                 [NSFileManager.defaultManager removeItemAtPath:apk error:nil];
-                show_message(_vc, @"That is not the right APK",
-                             @"PvZ2 LegendEX needs the LegendEX 2.2.lex APK. Choose the APK from the mod's official downloads.");
-                [self ask:@"The APK" body:@"Choose your PvZ2 LegendEX .apk." apk:YES];
+                [self ask:@"APK 文件不匹配"
+                      body:@"请选择 LegendEX 2.2 的正确 APK。"
+                       apk:YES];
                 return;
             }
             _chosenApk = [NSURL fileURLWithPath:apk];
@@ -1554,9 +1554,9 @@ static NSString *sha256_of_file(NSString *path, long long *out_size)
             if (!got || size != PVZ2_OBB_SIZE || ![got isEqualToString:want]) {
                 tl_log_line("ios: the OBB is wrong (%lld bytes, sha256 %s); it is deleted", size, got.UTF8String ?: "?");
                 [NSFileManager.defaultManager removeItemAtPath:obb error:nil];
-                show_message(_vc, @"That is not the right OBB",
-                             @"PvZ2 LegendEX needs its own expansion file. Choose " @PVZ2_OBB_NAME @".");
-                [self askObb];
+                [self ask:@"OBB 文件不匹配"
+                      body:@"请选择 " @PVZ2_OBB_NAME @"."
+                       apk:NO];
                 return;
             }
             _chosenObb = [NSURL fileURLWithPath:obb];

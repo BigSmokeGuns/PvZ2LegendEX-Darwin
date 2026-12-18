@@ -5,7 +5,7 @@ name: LegendEX for Windows
 # are never in the repository: the smoke test reads them from the draft release
 # "build-inputs", and the zip ships neither.
 #
-#   ->  PvZ2-LegendEX-2.2.lex-Windows-x64-<version>.zip, in release v<version>
+#   ->  PvZ2-LegendEX-2.2-Windows-x64-<version>.zip, in release v<version>
 #
 # The zip has no game in it: the player puts their APK and OBB in Game/ beside the
 # program (runtime/win/package-legendex.sh's README says so). That keeps this workflow
@@ -85,7 +85,7 @@ jobs:
             --jq ".[] | select(.draft and .tag_name == \"build-inputs\") | .assets[] | select(.name == \"$apk\") | .id" | head -1)"
           if [ -z "$id" ]; then echo "no $apk in the draft release"; exit 1; fi
           gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$RUNNER_TEMP/legendex.apk"
-          python3 -c 'import hashlib,json,sys; f=open(sys.argv[1],"rb"); assert hashlib.file_digest(f,"sha256").hexdigest()==json.load(open("data/game-2.2.lex.json"))["apk_sha256"]' "$RUNNER_TEMP/legendex.apk"
+          python3 -c 'import hashlib,json,sys; f=open(sys.argv[1],"rb"); assert hashlib.file_digest(f,"sha256").hexdigest()==json.load(open("data/game-2.2.json"))["apk_sha256"]' "$RUNNER_TEMP/legendex.apk"
           sudo apt-get install -y -qq python3-pil
           /usr/bin/python3 runtime/win/make-icon.py "$RUNNER_TEMP/legendex.apk" runtime/win/pvz2.ico
           ls -l runtime/win/pvz2.ico

@@ -1,8 +1,10 @@
 # PvZ2LegendEX-Darwin
 
+<p align="center"><img src="title2.png" alt="PvZ2 LegendEX" width="100%"></p>
+
 [English](README.md)
 
-《植物大战僵尸2》LegendEX 2.2.lex 的 iPhone、iPad（iOS 15.5 及以上）和 Windows x64 移植工程。
+《植物大战僵尸2》LegendEX 2.2 的 iPhone、iPad（iOS 15.5 及以上）和 Windows x64 移植工程。
 
 - 改版原作者：某个Tony
 - 移植作者：BigSmokeGuns
@@ -13,7 +15,7 @@
 
 ## 安装游戏
 
-请先从改版作者的官方 QQ 群或公告获取 LegendEX 2.2.lex 游戏文件。
+请先从改版作者的官方 QQ 群或公告获取 LegendEX 2.2 游戏文件。
 
 ### Windows
 
@@ -30,7 +32,7 @@ F11 切换全屏，Ctrl+, 打开设置。游戏快捷键可自定义，存档和
 2. 首次启动后，按应用提示选择 APK 和 OBB。
 3. 也可以通过文件 App 或 Finder 将文件放入应用的 Documents 目录，文件名分别为 `pvz2.apk` 和 `obb/main.713.com.ea.game.pvz2_lex.obb`。
 
-双平台均采用 Slim 形式，需要自行准备 [配置中指定的游戏文件](data/game-2.2.lex.json)。
+双平台均采用 Slim 形式，需要自行准备 [配置中指定的游戏文件](data/game-2.2.json)。
 
 ## 构建
 

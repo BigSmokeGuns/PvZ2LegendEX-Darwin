@@ -36,10 +36,10 @@ through a guard that turns a fault into a log line instead of a crash.
 | board +0xe0 | board state; 5 = playing | the live-play check |
 | board +0x6c8, 0x7dec64 | the pause registry, and the game's own "any pause reason" check | refuse while paused |
 
-**LegendEX 2.2.lex corrections** (verified against that build's `libPVZ2.so`; the table above is
+**LegendEX 2.2 corrections** (verified against that build's `libPVZ2.so`; the table above is
 Reflourished 1.4.2 and several vtables and one board offset moved):
 
-| What | 1.4.2 | LegendEX 2.2.lex |
+| What | 1.4.2 | LegendEX 2.2 |
 |---|---|---|
 | pause registry (board +?) | +0x6c8 | **+0x6d0** (the AnyPaused caller reads `ldr x0,[x19,#0x6d0]`) |
 | SeedPacket vtable | 0x24b2940 | **0x2602430** |

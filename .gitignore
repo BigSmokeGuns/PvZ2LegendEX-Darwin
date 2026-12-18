@@ -4,7 +4,6 @@ runtime/third_party/
 *.apk
 *.APK
 *.obb
-title2.png
 runtime/win/pvz2.ico
 .DS_Store
 __pycache__/

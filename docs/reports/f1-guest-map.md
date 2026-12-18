@@ -1,6 +1,6 @@
-# Guest map: LegendEX 2.2.lex `libPVZ2.so`
+# Guest map: LegendEX 2.2 `libPVZ2.so`
 
-Reference: Thyme 1.0.thy. Target: LegendEX 2.2.lex.
+Reference: Thyme 1.0.thy. Target: LegendEX 2.2.
 
 - functions recovered from `.eh_frame`: ref 76209, guest 76209
 - functions matched: **26506**

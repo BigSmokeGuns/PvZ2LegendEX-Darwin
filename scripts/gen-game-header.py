@@ -97,7 +97,7 @@ def main():
                      "(run scripts/gen-game-header.py)" % src.name)
         print("pvz2-game.h matches %s" % src.name)
         return
-    out.write_text(text)
+    out.write_text(text, encoding="utf-8", newline="\n")
     print("wrote %s from %s" % (out.relative_to(REPO), src.name))
 
 

@@ -169,12 +169,13 @@ def repo() -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        sys.exit(__doc__.strip().splitlines()[-1])
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--apk-only"):
+        sys.exit("usage: fetch-inputs.py OUTPUT [--apk-only]")
+    apk_only = len(sys.argv) == 3
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
 
-    game_path = Path(os.environ.get("GAME_JSON") or "data/game-2.2.lex.json")
+    game_path = Path(os.environ.get("GAME_JSON") or "data/game-2.2.json")
     game = json.loads(game_path.read_text(encoding="utf-8"))
     spec = game.get("inputs") or {}
     tag = spec.get("release")
@@ -189,6 +190,8 @@ def main() -> int:
         ("apk", spec.get("apk_asset"), game["apk_size"], game["apk_sha256"]),
         ("obb", spec.get("obb_asset"), game["obb_size"], game["obb_sha256"]),
     ]
+    if apk_only:
+        wanted = wanted[:1]
     paths = {}
     for kind, name, size, sha in wanted:
         asset = assets.get(name)

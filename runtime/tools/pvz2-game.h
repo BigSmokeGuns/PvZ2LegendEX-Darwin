@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
  * The one place the game this port hosts is named: the package, the OBB, the
- * program's title. Generated from data/game-2.2.lex.json by
+ * program's title. Generated from data/game-2.2.json by
  * scripts/gen-game-header.py; scripts/check-repo.sh fails when the two differ.
  *
  * Every file that used to spell "com.ea.game.pvz2_rfl" or
@@ -11,8 +11,8 @@
 #ifndef PVZ2_GAME_H
 #define PVZ2_GAME_H
 
-/* data/game-2.2.lex.json */
-#define PVZ2_GAME_VERSION "2.2.lex"
+/* data/game-2.2.json */
+#define PVZ2_GAME_VERSION "2.2"
 #define PVZ2_GAME_NAME "LegendEX"
 
 #define PVZ2_PKG "com.ea.game.pvz2_lex"
