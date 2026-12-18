@@ -10,12 +10,12 @@ PvZ2 LegendEX 2.2 for iPhone, iPad (iOS 15.5+) and Windows x64.
 
 - Original mod author: 某个Tony
 - Port author: BigSmokeGuns
-- Port version: 0.1.0
+- Port version: 0.1.1
 - Source: [Thyme-Darwin](https://github.com/BigSmokeGuns/Thyme-Darwin)
 
-**Status:** iOS and Windows x64 builds completed. Windows passed the native smoke test, including first launch, cached restart, and recompilation. The iOS IPA passed archive and metadata checks. Device installation and gameplay testing on iOS are pending.
+**Status:** iOS and Windows x64 builds of 0.1.0 completed. Windows passed the native smoke test and a local gameplay session. Version 0.1.1 adds the original content CDN and fixes the Windows cursor artwork; its builds are in progress. Device installation and gameplay testing on iOS are pending.
 
-**[Download version 0.1.0](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases/tag/v0.1.0)**
+**[Downloads](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases)**
 
 ## Install
 

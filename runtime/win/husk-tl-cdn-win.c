@@ -3,11 +3,10 @@
  * The game's live content on Windows (husk-tl-cdn.m on Darwin).
  *
  * A fetch goes to the project's own CDN over WinHTTP, with the same rules as
- * the Mac client: https to reflourished.ducnguyen.org only, no redirects, 30 s
- * without data and 60 s in total, the server's Date required. Every allowed URL
- * is fetched (the content archive, the title screen's news list and its
- * pictures). Only the content archive, /cdn/1.5.0.main.tar, has a local copy:
- * its body must be a complete gzip archive before it replaces that copy, and
+ * the Darwin client: HTTPS to the mod's CDN only, no redirects, 30 s
+ * without data and 60 s in total, the server's Date required. Each content
+ * archive has its own local copy: its body must be a complete tar or gzip
+ * archive before it replaces that copy, and
  * when the network fails the saved copy answers, dated now. Any other request
  * that fails is a plain failure. This is what the Mac client does.
  */
@@ -24,24 +23,12 @@
 void tl_log_line(const char *fmt, ...);
 
 #define CDN_LIMIT (64u * 1024u * 1024u)
-#define CDN_HOST "reflourished.ducnguyen.org"
 
 static void slashes(char *p) { for (; *p; p++) if (*p == '\\') *p = '/'; }
 
 bool tl_cdn_allowed_url(const char *url)
 {
-    if (!url || strncmp(url, "https://", 8)) return 0;
-    const char *host = url + 8;
-    if (strchr(host, '@')) return 0;                 /* no user:password */
-    size_t n = strcspn(host, ":/?#");
-    if (n != strlen(CDN_HOST) || _strnicmp(host, CDN_HOST, n)) return 0;
-    const char *rest = host + n;
-    if (*rest == ':') {
-        char *end = NULL;
-        long port = strtol(rest + 1, &end, 10);
-        if (port != 443 || (end && *end && *end != '/')) return 0;
-    }
-    return 1;
+    return tl_cdn_resource(url) != NULL;
 }
 
 typedef struct { char key[64]; char value[256]; } hdr;
@@ -64,6 +51,7 @@ static bool read_file(const char *path, unsigned char **out, size_t *len)
 /* Reject partial gzip streams before replacing the last usable offline archive. */
 static bool valid_archive(const unsigned char *b, size_t n)
 {
+    if (tl_cdn_valid_tar(b, n)) return true;
     if (n < 2 || n > CDN_LIMIT || b[0] != 0x1f || b[1] != 0x8b) return 0;
     z_stream z;
     memset(&z, 0, sizeof(z));
@@ -231,7 +219,7 @@ static tl_cdn_response *http_fetch(const char *url, const char *cache, char *why
         if (!got) break;
         len += got;
     }
-    if (cache && !valid_archive(body, len)) { snprintf(why, whyn, "invalid gzip archive"); free(body); goto done; }
+    if (cache && !valid_archive(body, len)) { snprintf(why, whyn, "invalid content archive"); free(body); goto done; }
 
     /* Replace the cache atomically: a sibling temporary, then a rename. */
     if (cache) {
@@ -243,8 +231,12 @@ static tl_cdn_response *http_fetch(const char *url, const char *cache, char *why
             for (char *p = t + 1; *p; p++) if (*p == '/') { *p = 0; CreateDirectoryA(t, NULL); *p = '/'; }
             CreateDirectoryA(t, NULL); }
         FILE *f = fopen(tmp, "wb");
-        if (f) { fwrite(body, 1, len, f); fclose(f); }
-        if (!f || !MoveFileExA(tmp, cache, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        bool written = false;
+        if (f) {
+            written = fwrite(body, 1, len, f) == len;
+            if (fclose(f) != 0) written = false;
+        }
+        if (!written || !MoveFileExA(tmp, cache, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
             DeleteFileA(tmp);
             tl_log_line("pvz2: CDN cache write failed for %s", cache);
         } else {
@@ -271,13 +263,7 @@ static DWORD WINAPI run(void *p)
     job *j = p;
     tl_cdn_response *r = NULL;
     char why[160] = "";
-    /* The content archive alone has a local copy, as on the Mac: the path must
-     * be exactly /cdn/1.5.0.main.tar. Everything else is fetched and passed on. */
-    const char *path = strchr(j->url + (strncmp(j->url, "https://", 8) ? 0 : 8), '/');
-    size_t path_len = path ? strcspn(path, "?#") : 0;
-    bool archive = path && path_len == strlen("/cdn/1.5.0.main.tar") &&
-                   !strncmp(path, "/cdn/1.5.0.main.tar", path_len);
-    const char *cache = archive ? j->cache : NULL;
+    const char *cache = tl_cdn_archive(j->url) ? j->cache : NULL;
     if (tl_cdn_allowed_url(j->url))
         r = http_fetch(j->url, cache, why, sizeof(why));
     else
@@ -291,7 +277,11 @@ static DWORD WINAPI run(void *p)
 void tl_cdn_fetch(const char *url, const char *method, const void *body, size_t length,
                   const char *cache_path, uint64_t token, tl_cdn_completion completion)
 {
-    (void)method; (void)body; (void)length;
+    (void)body;
+    if (!tl_cdn_allowed_url(url) || strcmp(method, "GET") || length) {
+        completion(token, NULL);
+        return;
+    }
     job *j = calloc(1, sizeof(*j));
     j->url = _strdup(url ? url : ""); j->cache = cache_path ? _strdup(cache_path) : NULL;
     j->token = token; j->done = completion;

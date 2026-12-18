@@ -52,8 +52,9 @@ TEMPLATE = """\
 #define PVZ2_APK_SIZE {apk_size}LL
 #define PVZ2_APK_SHA256 "{apk_sha}"
 
-/* LegendEX keeps everything inside the OBB: no CDN archive, nothing to fetch. */
+/* Runtime CDN used by the guest, independent of any bundled archive. */
 #define PVZ2_HAS_CDN {cdn}
+#define PVZ2_CDN_BASE "{cdn_base}"
 
 #endif
 """
@@ -81,7 +82,8 @@ def render():
                                  version_name=g.get("version_name") or version,
                                  size=g["obb_size"], sha=g["obb_sha256"],
                                  apk_size=g["apk_size"], apk_sha=g["apk_sha256"],
-                                 cdn=1 if g.get("cdn_url") else 0)
+                                 cdn=1 if g.get("cdn_url") or g.get("cdn_runtime_base") else 0,
+                                 cdn_base=g.get("cdn_runtime_base") or "")
 
 
 def main():

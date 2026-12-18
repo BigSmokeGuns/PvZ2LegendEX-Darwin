@@ -34,7 +34,8 @@
 #define PVZ2_APK_SIZE 45252782LL
 #define PVZ2_APK_SHA256 "b2f24534a95c2d8c7e152f8c0188c954dd88f272abfaaffbcc80903f54af99bf"
 
-/* LegendEX keeps everything inside the OBB: no CDN archive, nothing to fetch. */
-#define PVZ2_HAS_CDN 0
+/* Runtime CDN used by the guest, independent of any bundled archive. */
+#define PVZ2_HAS_CDN 1
+#define PVZ2_CDN_BASE "https://mougetony.pythonanywhere.com/"
 
 #endif

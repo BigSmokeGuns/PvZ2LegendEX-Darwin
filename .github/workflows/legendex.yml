@@ -77,6 +77,13 @@ jobs:
           fi
           sed 's/^/    /' "$GITHUB_OUTPUT"
 
+      - name: CDN cache regression
+        run: |
+          clang -fobjc-arc -Iruntime/src/translation-layer-next \
+            -Iruntime/src/translation-layer runtime/tools/regress/test-cdn.m \
+            runtime/src/translation-layer-next/husk-tl-cdn.m -framework Foundation -lz -o "$RUNNER_TEMP/test-cdn"
+          "$RUNNER_TEMP/test-cdn"
+
       - name: What this build is
         id: meta
         run: |

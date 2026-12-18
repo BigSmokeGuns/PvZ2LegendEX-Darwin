@@ -29,10 +29,27 @@ static void completed(uint64_t token, tl_cdn_response *r)
 int main(void)
 {
     @autoreleasepool {
-        assert(tl_cdn_allowed_url("https://reflourished.ducnguyen.org/cdn/1.5.0.main.tar"));
-        const char *rejected[] = {"http://reflourished.ducnguyen.org/", "https://reflourished.ducnguyen.org.evil.test/",
-            "https://evil.test/reflourished.ducnguyen.org/", "https://user@reflourished.ducnguyen.org/",
-            "https://reflourished.ducnguyen.org:444/", "file:///tmp/main.tar", "not a URL"};
+        unsigned char tar[2048] = {0};
+        memcpy(tar, "test.txt", 8);
+        memcpy(tar + 124, "00000000001", 11);
+        memset(tar + 148, ' ', 8);
+        unsigned checksum = 0;
+        for (unsigned i = 0; i < 512; ++i) checksum += tar[i];
+        snprintf((char *)tar + 148, 8, "%06o", checksum);
+        tar[512] = 'x';
+        assert(tl_cdn_valid_tar(tar, sizeof tar));
+        assert(!tl_cdn_valid_tar(tar, sizeof tar - 1));
+        tar[0] ^= 1;
+        assert(!tl_cdn_valid_tar(tar, sizeof tar));
+        const char *mainURL = PVZ2_CDN_BASE "/main.tar.2.2";
+        assert(tl_cdn_allowed_url(mainURL));
+        assert(tl_cdn_archive(PVZ2_CDN_BASE "levels_lod.tar.2.2"));
+        assert(!tl_cdn_archive(PVZ2_CDN_BASE "cdn_config.json.2.2"));
+        const char *rejected[] = {"http://mougetony.pythonanywhere.com/main.tar.2.2",
+            "https://mougetony.pythonanywhere.com.evil.test/main.tar.2.2",
+            "https://user@mougetony.pythonanywhere.com/main.tar.2.2",
+            "https://mougetony.pythonanywhere.com:444/main.tar.2.2",
+            PVZ2_CDN_BASE "unknown.tar.2.2", "file:///tmp/main.tar", "not a URL"};
         for (unsigned i = 0; i < sizeof rejected / sizeof *rejected; ++i) assert(!tl_cdn_allowed_url(rejected[i]));
         NSString *dir = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
         [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
@@ -56,7 +73,7 @@ int main(void)
         [meta writeToFile:sidecar atomically:YES];
         setenv("TL_PVZ2_CDN", "offline", 1);
         finished = dispatch_semaphore_create(0);
-        tl_cdn_fetch("https://reflourished.ducnguyen.org/cdn/1.5.0.main.tar", "GET", NULL, 0, cache.UTF8String, 42, completed);
+        tl_cdn_fetch(mainURL, "GET", NULL, 0, cache.UTF8String, 42, completed);
         assert(!dispatch_semaphore_wait(finished, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)));
         assert(answer && answer->status == 200 && answer->length == update.length);
         assert(!memcmp(answer->body, update.bytes, update.length));
@@ -68,7 +85,7 @@ int main(void)
         free(etag); free(date); tl_cdn_response_retain(answer); tl_cdn_response_free(answer); tl_cdn_response_free(answer);
         [@"broken gzip" writeToFile:cache atomically:YES encoding:NSUTF8StringEncoding error:nil];
         answer = NULL;
-        tl_cdn_fetch("https://reflourished.ducnguyen.org/cdn/1.5.0.main.tar", "GET", NULL, 0, cache.UTF8String, 42, completed);
+        tl_cdn_fetch(mainURL, "GET", NULL, 0, cache.UTF8String, 42, completed);
         assert(!dispatch_semaphore_wait(finished, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)) && !answer);
         [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
         puts("PASS: host allowlist, cache retention, bundle upgrade, fresh offline Date, cached ETag, gzip rejection");

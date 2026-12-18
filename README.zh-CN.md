@@ -8,12 +8,12 @@
 
 - 改版原作者：某个Tony
 - 移植作者：BigSmokeGuns
-- 移植版本：0.1.0
+- 移植版本：0.1.1
 - 移植基础：[Thyme-Darwin](https://github.com/BigSmokeGuns/Thyme-Darwin)
 
-**当前状态**：iOS 和 Windows x64 构建已完成。Windows 已通过首次启动、缓存启动及重编译的真实运行冒烟测试。iOS IPA 已通过完整性及元数据检查，真机安装和游戏关卡体验仍待验证。
+**当前状态**：0.1.0 已完成双平台构建，Windows 通过冒烟测试及本机关卡运行验证。0.1.1 补齐原作者内容 CDN，并修复 Windows 光标预览素材读取，正在构建。iOS 真机安装和游戏关卡体验仍待验证。
 
-**[下载 0.1.0 版本](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases/tag/v0.1.0)**
+**[下载版本](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases)**
 
 ## 安装游戏
 

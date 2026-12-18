@@ -1133,7 +1133,7 @@ static void J_http_start(tl_jcall *c)
         break;
     }
     pthread_mutex_unlock(&HTX.mu);
-    if (!tl_cdn_allowed_url(url)) {
+    if (!tl_cdn_allowed_url(url) || strcmp(method, "GET") || length) {
         typedef void (*cb1_fn)(void *, void *, int64_t);
         cb1_fn err = (cb1_fn)tl_jni_native(TXN, "HttpTransactionError", "(J)V");
         tl_log_line("pvz2: HTTP fail %s (outside CDN allowlist)", url);
@@ -1141,8 +1141,12 @@ static void J_http_start(tl_jcall *c)
     } else if (length && !body) {
         http_complete(token, NULL);
     } else {
-        const char *path = getenv("TL_PVZ2_MAIN_TAR");
-        if (!path) { snprintf(local, sizeof local, "%s/No_Backup/1.5.0.main.tar", P.data); path = local; }
+        const char *archive = tl_cdn_archive(url);
+        const char *path = NULL;
+        if (archive) {
+            snprintf(local, sizeof local, "%s/No_Backup/legendex-cdn/%s", P.data, archive);
+            path = local;
+        }
         tl_cdn_fetch(url, method, body, length, path, token, http_complete);
     }
     free(body);

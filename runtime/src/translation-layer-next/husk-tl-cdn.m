@@ -9,9 +9,7 @@ static const NSUInteger CDN_LIMIT = 64 * 1024 * 1024;
 
 static BOOL allowed(NSURL *url)
 {
-    return [url.scheme.lowercaseString isEqualToString:@"https"] &&
-        [url.host.lowercaseString isEqualToString:@"reflourished.ducnguyen.org"] &&
-        (!url.port || url.port.integerValue == 443) && !url.user && !url.password;
+    return url && tl_cdn_resource(url.absoluteString.UTF8String) != NULL;
 }
 bool tl_cdn_allowed_url(const char *url)
 {
@@ -40,6 +38,7 @@ static BOOL valid_archive(NSData *body)
 {
     if (body.length < 2 || body.length > CDN_LIMIT) return NO;
     const unsigned char *b = body.bytes;
+    if (tl_cdn_valid_tar(b, body.length)) return YES;
     if (b[0] != 0x1f || b[1] != 0x8b) return NO;
     z_stream z = {0};
     if (inflateInit2(&z, MAX_WBITS + 16) != Z_OK) return NO;
@@ -187,7 +186,7 @@ void tl_cdn_response_free(tl_cdn_response *r)
         failure = [NSString stringWithFormat:@"HTTP %ld", (long)self.http.statusCode];
     if (!failure && (!parsed || ![[formatter stringFromDate:parsed] isEqualToString:date]))
         failure = @"missing or invalid server Date";
-    if (!failure && self.cache && !valid_archive(self.data)) failure = @"invalid gzip archive";
+    if (!failure && self.cache && !valid_archive(self.data)) failure = @"invalid content archive";
     if (failure) {
         [self fallback:failure];
     } else {
@@ -212,9 +211,9 @@ void tl_cdn_fetch(const char *url, const char *method, const void *body, size_t 
     @autoreleasepool {
         PVCdnFetch *fetch = [PVCdnFetch new];
         fetch.url = @(url);
-        fetch.cache = cache_path && [[[NSURL URLWithString:fetch.url] path] isEqualToString:@"/cdn/1.5.0.main.tar"] ? @(cache_path) : nil;
+        fetch.cache = cache_path && tl_cdn_archive(url) ? @(cache_path) : nil;
         fetch.token = token; fetch.completion = completion; fetch.data = [NSMutableData new];
-        if (!tl_cdn_allowed_url(url)) { completion(token, NULL); return; }
+        if (!tl_cdn_allowed_url(url) || strcmp(method, "GET") || length) { completion(token, NULL); return; }
         const char *mode = getenv("TL_PVZ2_CDN");
         if (mode && !strcmp(mode, "offline")) {
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ [fetch fallback:@"forced offline"]; });

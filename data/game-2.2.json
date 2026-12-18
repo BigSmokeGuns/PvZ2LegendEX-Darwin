@@ -33,9 +33,11 @@
   },
   "mod_lib": null,
   "cdn_url": null,
+  "cdn_runtime_base": "https://mougetony.pythonanywhere.com/",
   "notes": [
     "Mod author: 某个Tony. Port author: BigSmokeGuns.",
     "LegendEX 2.2 uses the same game binary layout as Thyme 1.0.thy (only the three package suffix bytes differ).",
-    "No independent mod hook library; the Android crashlytics libraries are not part of the host runtime."
+    "No independent mod hook library; the Android crashlytics libraries are not part of the host runtime.",
+    "LegendEX uses its original author's runtime CDN for versioned content. The main archive is fetched live and valid archives are cached individually."
   ]
 }

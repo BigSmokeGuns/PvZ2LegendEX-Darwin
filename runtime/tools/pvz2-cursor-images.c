@@ -4,7 +4,7 @@
  *
  * The OBB is the same 1bsr file the game and the Mac build read. The manifest
  * group holds an RTON stream naming each group and resource with its atlas
- * rectangle; the two texture groups are zstd-compressed RGBA8888 atlases.
+ * rectangle; LegendEX uses zlib-compressed RGBA8888 atlases.
  *
  * This file is built by the Windows host now. The Mac host still uses its own
  * pvz2-cursor-art.m for this release and can adopt this API in a separate task.
@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <zlib.h>
 
 size_t ZSTD_decompress(void *, size_t, const void *, size_t);
 size_t ZSTD_findFrameCompressedSize(const void *, size_t);
@@ -61,7 +62,7 @@ static unsigned char *read_at(FILE *f, uint64_t offset, size_t length, uint64_t 
     return data;
 }
 
-/* One pgsr part: a zstd frame, or a stored part whose length is its size. */
+/* One pgsr part: zstd, zlib, or a stored part. */
 static unsigned char *group_part(FILE *f, uint64_t file_size,
                                  const unsigned char *entry, int part, size_t *out_size)
 {
@@ -102,6 +103,17 @@ static unsigned char *group_part(FILE *f, uint64_t file_size,
         *out_size = size;
         return data;
     }
+    if (compressed >= 2 && (data[0] & 15) == 8 &&
+        (((unsigned)data[0] << 8) + data[1]) % 31 == 0) {
+        unsigned char *out = malloc(size);
+        uLongf decoded = size;
+        if (out && uncompress(out, &decoded, data, compressed) == Z_OK && decoded == size) {
+            free(data);
+            *out_size = size;
+            return out;
+        }
+        free(out);
+    }
     free(data);
     return NULL;
 }
@@ -121,7 +133,9 @@ typedef struct {
 
 typedef struct {
     char id[64];
+    char parent[64];
     int x, y, w, h;
+    int atlas, width, height;
 } cursor_res;
 
 typedef struct {
@@ -399,22 +413,26 @@ static int parse_resource(rton *r, cursor_res *res)
         if (!rton_string(r, key_type, &key)) return 0;
         int value_type = rton_byte(r);
         if (r->bad) return 0;
-        if (key_is(&key, "id")) {
+        if (key_is(&key, "id") || key_is(&key, "parent")) {
             if (rton_is_string_type(value_type)) {
                 rtstr value;
                 if (!rton_string(r, value_type, &value)) return 0;
-                copy_id(res->id, &value);
+                copy_id(key_is(&key, "id") ? res->id : res->parent, &value);
             } else if (!rton_skip(r, value_type, 1)) {
                 return 0;
             }
         } else if (key_is(&key, "ax") || key_is(&key, "ay") ||
-                   key_is(&key, "aw") || key_is(&key, "ah")) {
+                   key_is(&key, "aw") || key_is(&key, "ah") ||
+                   key_is(&key, "atlas") || key_is(&key, "width") || key_is(&key, "height")) {
             long long value;
             if (rton_int(r, value_type, &value)) {
                 if (key_is(&key, "ax")) res->x = (int)value;
                 else if (key_is(&key, "ay")) res->y = (int)value;
                 else if (key_is(&key, "aw")) res->w = (int)value;
-                else res->h = (int)value;
+                else if (key_is(&key, "ah")) res->h = (int)value;
+                else if (key_is(&key, "atlas")) res->atlas = (int)value;
+                else if (key_is(&key, "width")) res->width = (int)value;
+                else res->height = (int)value;
             } else if (!rton_skip(r, value_type, 1)) {
                 return 0;
             }
@@ -507,7 +525,7 @@ static int parse_groups(rton *r, int type, cursor_group *seed, cursor_group *hud
             }
             if (g.id[0] && !strcmp(g.id, "UI_SeedPackets_1536") && seed->n == 0)
                 *seed = g;
-            else if (g.id[0] && !strcmp(g.id, "UI_AlwaysLoaded_768") && hud->n == 0)
+            else if (g.id[0] && !strcmp(g.id, "UI_AlwaysLoaded_1536") && hud->n == 0)
                 *hud = g;
             else
                 group_free(&g);
@@ -599,43 +617,58 @@ static int load_group(FILE *f, uint64_t file_size, const unsigned char *entry,
                       uint32_t texstride, const cursor_group *group, int hud,
                       pvz2_cursor_images *out, char *why, size_t whyn)
 {
-    if (u32(entry + 0xc4) != 1) {
+    uint32_t count = u32(entry + 0xc4);
+    if (!count) {
         set_why(why, whyn, "the OBB texture group is marked absent");
         return 0;
     }
     uint32_t index = u32(entry + 0xc8);
-    if (index >= texcount) {
+    if (index >= texcount || count > texcount - index) {
         set_why(why, whyn, "the OBB texture group has no texture");
-        return 0;
-    }
-    const unsigned char *t = textures + (size_t)index * texstride;
-    uint32_t width = u32(t), height = u32(t + 4), pitch = u32(t + 8), format = u32(t + 12);
-    if (!width || !height || width > 8192 || height > 8192 ||
-        pitch != width * 4 || format != 0) {
-        set_why(why, whyn, "the OBB texture is not RGBA8888");
         return 0;
     }
     size_t atlas_size = 0;
     unsigned char *atlas = group_part(f, file_size, entry, 0x28, &atlas_size);
-    if (!atlas || atlas_size < (size_t)width * (size_t)height * 4) {
+    if (!atlas) {
         free(atlas);
         set_why(why, whyn, "the OBB texture atlas is missing or short");
         return 0;
     }
-    for (size_t i = 0; i < group->n; i++) {
-        const cursor_res *res = &group->v[i];
-        int wanted;
-        if (hud)
-            wanted = !strcmp(res->id, "IMAGE_UI_HUD_INGAME_SHOVEL_ICON") ||
-                     !strcmp(res->id, "IMAGE_UI_HUD_INGAME_PLANTFOOD_BUTTON");
-        else
-            wanted = !strncmp(res->id, "IMAGE_UI_PACKETS_", 17);
-        if (!wanted) continue;
-        if (!images_add(out, res, atlas, atlas_size, (int)width, (int)height)) {
+    size_t offset = 0;
+    for (uint32_t a = 0; a < count; ++a) {
+        const unsigned char *t = textures + (size_t)(index + a) * texstride;
+        uint32_t width = u32(t), height = u32(t + 4), pitch = u32(t + 8), format = u32(t + 12);
+        uint64_t length = (uint64_t)pitch * height;
+        if (!width || !height || width > 8192 || height > 8192 ||
+            pitch != width * 4 || format != 0 || length > atlas_size - offset) {
             free(atlas);
-            set_why(why, whyn, "out of memory");
+            set_why(why, whyn, "the OBB texture atlas is invalid");
             return 0;
         }
+        const char *atlas_id = NULL;
+        for (size_t i = 0; i < group->n; ++i) {
+            const cursor_res *res = &group->v[i];
+            const char *suffix = strrchr(res->id, '_');
+            if (res->atlas && suffix && atoi(suffix + 1) == (int)a &&
+                res->width == (int)width && res->height == (int)height) {
+                atlas_id = res->id;
+                break;
+            }
+        }
+        for (size_t i = 0; atlas_id && i < group->n; ++i) {
+            const cursor_res *res = &group->v[i];
+            int wanted = hud ?
+                (!strcmp(res->id, "IMAGE_UI_HUD_INGAME_SHOVEL_ICON") ||
+                 !strcmp(res->id, "IMAGE_UI_HUD_INGAME_PLANTFOOD_BUTTON")) :
+                !strncmp(res->id, "IMAGE_UI_PACKETS_", 17);
+            if (!wanted || strcmp(res->parent, atlas_id)) continue;
+            if (!images_add(out, res, atlas + offset, (size_t)length, (int)width, (int)height)) {
+                free(atlas);
+                set_why(why, whyn, "out of memory");
+                return 0;
+            }
+        }
+        offset += (size_t)length;
     }
     free(atlas);
     return 1;
@@ -693,7 +726,7 @@ int pvz2_cursor_images_load(const char *obb_path, pvz2_cursor_images *out,
         if (!memchr(e, 0, 0x80)) continue;
         if (!strcmp((const char *)e, "__MANIFESTGROUP__")) manifest = e;
         else if (!strcmp((const char *)e, "UI_SeedPackets_1536")) packets = e;
-        else if (!strcmp((const char *)e, "UI_AlwaysLoaded_768")) hud_entry = e;
+        else if (!strcmp((const char *)e, "UI_AlwaysLoaded_1536")) hud_entry = e;
     }
     if (!manifest || !packets || !hud_entry) {
         set_why(why, whyn, "the OBB has no seed packet or HUD group");
