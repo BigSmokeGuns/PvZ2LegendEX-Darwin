@@ -181,7 +181,6 @@ static HWND g_progress;
 #if defined(__x86_64__)
 /* An update: the cache is there but no longer matches the game's code, so the game translates again (issue #47). */
 static int g_progress_update;
-static ULONGLONG g_reprepare_since;
 static void reprepare_tick(HWND h);
 #endif
 static HWND g_progress_bar, g_progress_status;
@@ -3861,8 +3860,8 @@ static void show_progress_window(HINSTANCE inst);
 
 /* The cache was there, so no window came up; but an update changes the game's code (a new mod library, a new
  * runtime), and the translator then translates the changed parts again behind a black window for minutes (issue
- * #47). The progress says so: work that is still unfinished a second after it began is a real translation, not a
- * warm cache being read, and the preparing window comes up for it. */
+ * #47). A nonzero unfinished function count confirms that translation is
+ * actually happening, so the preparing window can appear immediately. */
 static void reprepare_tick(HWND h)
 {
     if (tl_pvz2_frames() > 0 || atomic_load(&g_driver_done) || g_progress) {
@@ -3872,17 +3871,8 @@ static void reprepare_tick(HWND h)
     unsigned long long wd = 0, wt = 0, fd = 0, ft = 0;
     int running = 0;
     tl_x64_progress(&wd, &wt, &fd, &ft, &running);
-    ULONGLONG now = GetTickCount64();
-    if (!running || !wt || wd >= wt) {
-        g_reprepare_since = 0;
-        return;
-    }
-    if (!g_reprepare_since) {
-        g_reprepare_since = now;
-        tl_log_line("windows: the x64 cache is there, but the game is translating (%llu of %llu functions)", fd, ft);
-        return;
-    }
-    if (now - g_reprepare_since < 1000) return;
+    if (!running || !wt || wd >= wt || !fd) return;
+    tl_log_line("windows: the x64 cache is there, but the game is translating (%llu of %llu functions)", fd, ft);
     KillTimer(h, REPREPARE_TIMER);
     g_progress_update = 1;
     tl_log_line("windows: the game changed since the cache was made (an update); the preparing window is up");

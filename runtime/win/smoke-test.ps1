@@ -77,7 +77,13 @@ $exe = Get-ChildItem -LiteralPath $Game -Filter '*.exe' |
     Where-Object { $_.Name -eq 'PvZ2 LegendEX.exe' -or $_.Name -eq 'PvZ2 LegendEX x64.exe' } | Select-Object -First 1
 if (-not $exe) { throw "no PvZ2 LegendEX.exe in $Game" }
 if (-not (Test-Path -LiteralPath (Join-Path $Game 'portable'))) { throw "$Game is not a portable copy (no 'portable' file)" }
-$x64 = $exe.Name -like '*x64*'
+$pe = [System.IO.BinaryReader]::new([System.IO.File]::OpenRead($exe.FullName))
+try {
+    $pe.BaseStream.Position = 0x3c
+    $peHeader = $pe.ReadUInt32()
+    $pe.BaseStream.Position = $peHeader + 4
+    $x64 = $pe.ReadUInt16() -eq 0x8664
+} finally { $pe.Dispose() }
 $data = Join-Path $Game 'data'
 $log = Join-Path $data 'pvz2.log'
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
@@ -94,6 +100,7 @@ if (-not (Test-Path -LiteralPath $obbTo)) {
 # The game's window as it draws it (PrintWindow's full content: even under other windows), else the screen
 function Save-Screen([string]$path, $p) {
     try {
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
         $p.Refresh()
         $w = $p.MainWindowHandle
         $r = New-Object Smoke.Win+RECT
@@ -106,12 +113,7 @@ function Save-Screen([string]$path, $p) {
             if ($ok) { $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose(); return }
             $g.Dispose(); $bmp.Dispose()
         }
-        $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-        $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-        $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
-        $g.Dispose(); $bmp.Dispose()
+        Write-Host "smoke: could not capture the game window"
     } catch { Write-Host "smoke: no screenshot: $_" }
 }
 
@@ -122,12 +124,40 @@ function Read-Log {
     try { (New-Object System.IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() }
 }
 
+# Reject a completely black or nearly uniform capture even when no baseline exists.
+function Test-VisiblePicture([string]$path) {
+    if (-not (Test-Path -LiteralPath $path)) { return $false }
+    $image = [System.Drawing.Image]::FromFile($path)
+    $sample = [System.Drawing.Bitmap]::new($image, 12, 12)
+    try {
+        $colors = @{}
+        for ($y = 2; $y -lt 11; $y++) {
+            for ($x = 1; $x -lt 11; $x++) {
+                $pixel = $sample.GetPixel($x, $y)
+                $key = "$([int]($pixel.R / 24)),$([int]($pixel.G / 24)),$([int]($pixel.B / 24))"
+                $colors[$key] = $true
+            }
+        }
+        return $colors.Count -ge 8
+    } finally { $sample.Dispose(); $image.Dispose() }
+}
+
 # Once frames are drawn: the window's picture, taken until it matches the baseline (30 s at most). Keeps the
 # closest one as <name>.png; true when it matches, or when there is no baseline to match.
 function Test-Picture([string]$name, $p) {
     $path = Join-Path $Out "$name.png"
     # Without a baseline, the picture that will become one: past the loading screen
-    if (-not $Baseline) { Start-Sleep -Seconds 10; Save-Screen $path $p; return $true }
+    if (-not $Baseline) {
+        $until = (Get-Date).AddSeconds(60)
+        do {
+            Start-Sleep -Seconds 3
+            if ($p.HasExited) { return $false }
+            Save-Screen $path $p
+            if (Test-VisiblePicture $path) { return $true }
+        } while ((Get-Date) -lt $until)
+        Write-Host "smoke: $name start: no visible game picture"
+        return $false
+    }
     $try = Join-Path $Out "$name-try.png"
     $best = -1
     $until = (Get-Date).AddSeconds(30)
