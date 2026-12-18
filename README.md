@@ -13,7 +13,9 @@ PvZ2 LegendEX 2.2 for iPhone, iPad (iOS 15.5+) and Windows x64.
 - Port version: 0.1.0
 - Source: [Thyme-Darwin](https://github.com/BigSmokeGuns/Thyme-Darwin)
 
-**Status:** Source adaptation and binary compatibility checks completed. Platform builds and runtime verification are in progress.
+**Status:** iOS and Windows x64 builds completed. Windows passed the native smoke test, including first launch, cached restart, and recompilation. The iOS IPA passed archive and metadata checks. Device installation and gameplay testing on iOS are pending.
+
+**[Download version 0.1.0](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases/tag/v0.1.0)**
 
 ## Install
 

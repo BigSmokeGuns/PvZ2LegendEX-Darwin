@@ -11,7 +11,9 @@
 - 移植版本：0.1.0
 - 移植基础：[Thyme-Darwin](https://github.com/BigSmokeGuns/Thyme-Darwin)
 
-**当前状态**：源码适配和二进制兼容性检查完成，双平台构建及实际运行验收进行中。
+**当前状态**：iOS 和 Windows x64 构建已完成。Windows 已通过首次启动、缓存启动及重编译的真实运行冒烟测试。iOS IPA 已通过完整性及元数据检查，真机安装和游戏关卡体验仍待验证。
+
+**[下载 0.1.0 版本](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases/tag/v0.1.0)**
 
 ## 安装游戏
 
