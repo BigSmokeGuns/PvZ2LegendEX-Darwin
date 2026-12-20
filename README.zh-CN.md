@@ -13,7 +13,6 @@
 
 **当前状态**：0.1.1 双平台构建已发布。Windows 已通过真实运行冒烟测试，移植版在本机进入关卡并验证了游戏输入。原作者 CDN 的主归档可下载和缓存，实际 OBB 中的 247 张光标预览图已成功读取。原作者 CDN 的其他六个版本接口当前返回 HTTP 404。iOS 真机安装和关卡体验仍待验证。
 
-**[下载 0.1.1 版本](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases/tag/v0.1.1)**
 
 ## 安装游戏
 
