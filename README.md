@@ -15,7 +15,6 @@ PvZ2 LegendEX 2.2 for iPhone, iPad (iOS 15.5+) and Windows x64.
 
 **Status:** Both 0.1.1 builds are available. Windows passed the native smoke test, and the port rendered and accepted gameplay input in a local session. The original CDN's main archive is downloaded and cached, and 247 cursor images were loaded from the actual OBB. The other six versioned CDN endpoints currently return HTTP 404. Device installation and gameplay testing on iOS are pending.
 
-**[Download 0.1.1](https://github.com/BigSmokeGuns/PvZ2LegendEX-Darwin/releases/tag/v0.1.1)**
 
 ## Install
 
