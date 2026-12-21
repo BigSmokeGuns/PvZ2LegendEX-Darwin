@@ -8,7 +8,7 @@
 
 - 改版原作者：某个Tony
 - 移植作者：BigSmokeGuns
-- 移植版本：0.1.1
+- 移植版本：Windows 0.1.2，iOS 0.1.1
 - 移植基础：[Thyme-Darwin](https://github.com/BigSmokeGuns/Thyme-Darwin)
 
 **当前状态**：0.1.1 双平台构建已发布。Windows 已通过真实运行冒烟测试，移植版在本机进入关卡并验证了游戏输入。原作者 CDN 的主归档可下载和缓存，实际 OBB 中的 247 张光标预览图已成功读取。原作者 CDN 的其他六个版本接口当前返回 HTTP 404。iOS 真机安装和关卡体验仍待验证。
@@ -25,7 +25,7 @@
 3. 也可以手动将文件放入 `Game/pvz2.apk` 和 `Game/main.713.com.ea.game.pvz2_lex.obb`。
 4. 启动 `PvZ2 LegendEX.exe`，等待首次重编译完成。
 
-F11 切换全屏，Ctrl+, 打开设置。游戏快捷键可自定义，存档和设置保存在程序旁的 `data/`。
+Esc 默认暂停或继续游戏，可在设置的“键盘”页面中自定义。F11 默认切换全屏，Ctrl+, 打开设置。存档和设置保存在程序旁的 `data/`。
 
 ### iPhone 和 iPad
 

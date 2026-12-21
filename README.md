@@ -10,7 +10,7 @@ PvZ2 LegendEX 2.2 for iPhone, iPad (iOS 15.5+) and Windows x64.
 
 - Original mod author: 某个Tony
 - Port author: BigSmokeGuns
-- Port version: 0.1.1
+- Port version: 0.1.2 (Windows), 0.1.1 (iOS)
 - Source: [Thyme-Darwin](https://github.com/BigSmokeGuns/Thyme-Darwin)
 
 **Status:** Both 0.1.1 builds are available. Windows passed the native smoke test, and the port rendered and accepted gameplay input in a local session. The original CDN's main archive is downloaded and cached, and 247 cursor images were loaded from the actual OBB. The other six versioned CDN endpoints currently return HTTP 404. Device installation and gameplay testing on iOS are pending.
@@ -25,7 +25,7 @@ Obtain your own LegendEX 2.2 APK and expansion file from the mod author's offici
 
 Both downloads use the Slim format. Supply the exact files described in [game configuration](data/game-2.2.json).
 
-Windows settings and saves live in `data/`. F11 toggles fullscreen, Ctrl+, opens settings, and all game hotkeys can be customised.
+Windows settings and saves live in `data/`. Esc pauses or resumes the game by default and can be changed in the Keyboard tab. F11 toggles fullscreen by default, and Ctrl+, opens settings.
 
 ## Build
 
