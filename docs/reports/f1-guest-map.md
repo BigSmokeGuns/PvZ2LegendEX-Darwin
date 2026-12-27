@@ -50,3 +50,7 @@ Reference: Thyme 1.0.thy. Target: LegendEX 2.2.
 ## Full byte comparison
 
 Both libraries are 40,569,072 bytes. The only three differing bytes are at file offsets 30,062,648 through 30,062,650, changing the package suffix THY to LEX (lowercase). All instructions, vtables and remaining data bytes are identical. This also verifies the unchanged data anchor locations and the raw guest constants outside the GUEST_ defines.
+
+## Windows cursor placement correction
+
+Compared the working Evolve native routines with the Thyme/LegendEX library pair (the latter differ only in the three package-name bytes). The target Board getter at 0xd2c330 loads GOT 0x26677f8, relocated to the LawnApp global 0x26e9d00, then app+0x9a8. The service initializer at 0x9fed74 writes 0x26c0f60; the allocator PLT stub at 0x5699f0 resolves _Znwm via GOT 0x265ee30. The placement predicate at 0x9ffb20 matches 64/64 normalized instructions of Evolve 0x9f7fe8, and grid check 0x11293c8 matches 40/40. These replace the stale reference-build values in the driver.

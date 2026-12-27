@@ -21,7 +21,7 @@
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"
 . "$H/app-version.sh"
-PLATFORMS="${PLATFORMS:-windows ios}"
+PLATFORMS="windows ios"
 
 [ $# -gt 0 ] || { echo "publish-release: name at least one file" >&2; exit 2; }
 for f in "$@"; do
@@ -34,9 +34,12 @@ REPO="${GITHUB_REPOSITORY:-BigSmokeGuns/PvZ2LegendEX-Darwin}"
 
 # A draft before its files, so a version that is half-built is not on the releases page.
 gh release view "$TAG" >/dev/null 2>&1 || \
-    gh release create "$TAG" --draft --prerelease --title "$TITLE" \
+    gh release create "$TAG" --draft --prerelease --target "$(git rev-parse HEAD)" --title "$TITLE" \
         --notes "PvZ2: LegendEX $APP_VERSION, being published." || \
     gh release view "$TAG" >/dev/null   # both platforms published at once: the other one made it
+
+[ "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$(git rev-parse HEAD)" ] || { echo "Draft target does not match checkout" >&2; exit 1; }
+[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] || { echo "Cannot replace a published release" >&2; exit 1; }
 
 for f in "$@"; do
     echo "publish-release: $TAG <- $(basename "$f")"
