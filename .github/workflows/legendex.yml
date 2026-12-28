@@ -43,10 +43,13 @@ permissions:
 jobs:
   build:
     name: Build
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: e969b91f331cc452d1740eb1c726c1c72c9da7c2
+          fetch-depth: 0
 
       - name: Newest Xcode
         run: |
@@ -124,6 +127,18 @@ jobs:
             out/*.dmg
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload the exact official iOS build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          . scripts/app-version.sh
+          ipa="$(find out -maxdepth 1 -name '*.ipa' | head -1)"
+          [ -n "$ipa" ] && [ "$(python3 scripts/ipa-version.py "$ipa")" = "$APP_VERSION" ]
+          wanted="out/PvZ2-LegendEX-$GAME_VERSION-$APP_VERSION-iOS.ipa"
+          if [ "$ipa" != "$wanted" ]; then mv "$ipa" "$wanted"; fi
+          bash scripts/publish-release.sh "$wanted"
 
       - name: The build log, kept when something fails
         if: failure()
